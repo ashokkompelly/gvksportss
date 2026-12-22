@@ -15,8 +15,10 @@ async function verify(password, hash) {
   return timingSafeEqual(Buffer.from(key, 'hex'), await scrypt(password, salt, 64));
 }
 const digest = (t) => createHash('sha256').update(t).digest('hex');
+const sameSite =
+  config.production && process.env.SESSION_COOKIE_SAME_SITE === 'none' ? 'None' : 'Lax';
 const cookie = (token) =>
-  `gvk_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${token ? 604800 : 0}${config.production ? '; Secure' : ''}`;
+  `gvk_session=${token}; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=${token ? 604800 : 0}${config.production ? '; Secure' : ''}`;
 export async function session(req, res, next) {
   if (store.backend === 'sqlite') return next();
   const token = req.headers.cookie

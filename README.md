@@ -90,6 +90,40 @@ Node and Vercel continue to use `apps/web/dist`. Both output directories are
 generated and ignored by Git. Deploy the commit containing this build change;
 retrying an older revision will retain its old build behavior.
 
+### Amplify frontend with a separately hosted Express API
+
+Amplify serves the static frontend; `vercel.json` does not deploy the Express API
+there. The root `amplify.jsonc` configures the build and rewrites each client route
+to `index.html`, including `/pages/:slug`. It does not rewrite `/api`, `/uploads`,
+JavaScript, or CSS. Routing changes take effect on a new deployment.
+
+1. Confirm the API host runs this repository's Express service: its `/api/health`
+   endpoint must return JSON with `ok: true` and `database: "mongodb"` for full
+   functionality. An Amplify managed-backend URL alone does not deploy Express.
+2. Set the frontend's build environment variable
+   `VITE_API_URL=https://gvksportss.backend.amplify.app/api` only after confirming
+   that host. The value includes `/api`; the client appends endpoint paths. For
+   local builds, copy `apps/web/.env.production.example` to
+   `apps/web/.env.production`. Vite reads environment files from `apps/web`.
+   Leaving the variable unset retains the local same-origin `/api` behavior.
+3. On the API service, set `NODE_ENV=production`, `APP_ORIGIN` to the exact
+   frontend HTTPS origin (no trailing slash), and the MongoDB settings from
+   `.env.example`. Store credentials in service environment variables or Secrets
+   Manager. Never put secrets in `VITE_*` variables: those enter the public bundle.
+4. For a frontend and API on different sites, set the API service's
+   `SESSION_COOKIE_SAME_SITE=none`. Cookies then use `SameSite=None; Secure`.
+   Browsers can still block third-party cookies; prefer frontend and API custom
+   subdomains under the same site for reliable sessions. The API allows
+   credentialed CORS only from `APP_ORIGIN`; the frontend includes cookies and
+   resolves API-provided `/uploads/...` paths against the API host.
+5. Deploy the API changes to its service, then build and deploy the frontend with
+   the confirmed API URL. Verify health, login, an uploaded image, and direct
+   navigation to `/events` and `/admin`. Production deployment requires approval.
+
+Separately verify the custom domain is attached to the production environment and
+that DNS and its TLS certificate are active. Local configuration does not confirm
+the current domain attachment or environment-to-branch mapping.
+
 For GoDaddy Node.js hosting, use `npm run build` as the build command and `npm start` as the startup command. Set `NODE_ENV=production`, set `APP_ORIGIN` to the hosted HTTPS URL, and do not start Vite separately. The production Node process serves the built frontend and API on the hosting provider's `PORT` value.
 
 For a production Node host: use HTTPS, set `NODE_ENV=production`, set `APP_ORIGIN` to the exact public origin, configure MongoDB Atlas, build, and run `npm start`. HTTPS is necessary for Secure cookies and PWA features outside localhost. Do not enable proxy trust globally without configuring the exact trusted proxy topology. This starter's rate limit store is per process.
@@ -130,4 +164,3 @@ To diagnose the hosting connection directly, run `node test-mongo.js`. It report
 Deploy this project from the repository root so both `apps/web` and the root `api/index.js` function are included. In Vercel Project Settings, set Root Directory to the repository root (leave it empty), not `apps/web`.
 
 The checked-in `vercel.json` installs the npm workspaces with `npm ci --workspaces --include-workspace-root --include=dev`, builds with `npm --prefix apps/web run build`, and serves `apps/web/dist`. Remove stale dashboard command overrides and deploy the commit containing this configuration. Redeploying an older deployment reuses that older commit's files.
-

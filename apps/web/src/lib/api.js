@@ -1,12 +1,27 @@
 import { notify } from './notifications';
 
+// VITE_API_URL is the full API base, e.g. https://api.example.com/api.
+const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+const apiOrigin = /^https?:\/\//.test(apiBase) ? new URL(apiBase).origin : '';
+
+function resolveUploads(value) {
+  if (!apiOrigin) return value;
+  if (typeof value === 'string') return value.startsWith('/uploads/') ? apiOrigin + value : value;
+  if (Array.isArray(value)) return value.map(resolveUploads);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, resolveUploads(item)]),
+    );
+  return value;
+}
+
 export async function api(path, options = {}) {
   const admin = path.startsWith('/admin/');
   const binary = options.body instanceof Blob;
   const method = (options.method || 'GET').toUpperCase();
   try {
-    const res = await fetch('/api' + path, {
-      credentials: 'same-origin',
+    const res = await fetch(apiBase + path, {
+      credentials: 'include',
       ...options,
       headers: {
         'Content-Type': binary ? 'application/octet-stream' : 'application/json',
@@ -25,7 +40,7 @@ export async function api(path, options = {}) {
       window.dispatchEvent(new Event('gvk:content-updated'));
       notify(method === 'DELETE' ? 'Deleted successfully.' : 'Saved successfully.', 'success');
     }
-    return data;
+    return resolveUploads(data);
   } catch (error) {
     if (admin && error.name !== 'AbortError')
       notify(error.message || 'Something went wrong. Please try again.', 'error');

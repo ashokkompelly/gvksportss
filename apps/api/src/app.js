@@ -10,6 +10,7 @@ import { registrations } from './modules/registrations.js';
 import { serveMongoImage } from './modules/uploads.js';
 import { store } from './db/index.js';
 import { connectionFailure } from './db/failover.js';
+import { apiCors } from './middleware/cors.js';
 if (store.backend === 'mongodb') {
   try {
     await import('./db/seed.js');
@@ -29,6 +30,7 @@ app.use(
     crossOriginOpenerPolicy: false,
   }),
 );
+app.use('/api', apiCors(config.origin));
 app.use('/api', (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   const origin = req.headers.origin;

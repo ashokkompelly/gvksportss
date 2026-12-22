@@ -1,0 +1,22 @@
+# Allow only the API runtime, dependency manifests, shared modules and snapshot.
+**
+!package.json
+!package-lock.json
+!apps/
+!apps/api/
+!apps/api/package.json
+!apps/api/src/
+!apps/api/src/**
+!apps/web/
+!apps/web/package.json
+!shared/
+!shared/**
+!data/
+!data/content-fallback.sqlite
+
+# Keep secrets and local dependencies out even within allowed directories.
+**/.env
+**/.env.*
+**/node_modules
+**/*.pem
+**/*.key

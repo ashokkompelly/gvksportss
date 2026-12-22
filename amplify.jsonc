@@ -3,7 +3,7 @@
   "deploy": {
     "install": "npm ci",
     "build": "npm run build",
-    "output_directory": "dist",
+    "output_directory": "dist"
   },
   "routes": {
     "/": { "status": 200, "to": "/index.html" },
@@ -28,6 +28,6 @@
     "/admin": { "status": 200, "to": "/index.html" },
     "/admin/": { "status": 200, "to": "/index.html" },
     "/admin/login": { "status": 200, "to": "/index.html" },
-    "/admin/login/": { "status": 200, "to": "/index.html" },
-  },
+    "/admin/login/": { "status": 200, "to": "/index.html" }
+  }
 }

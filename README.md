@@ -92,6 +92,9 @@ retrying an older revision will retain its old build behavior.
 
 ### Amplify frontend with a separately hosted Express API
 
+For the backend Docker image and runtime settings, see
+[Express API container](docs/api-container.md).
+
 Amplify serves the static frontend; `vercel.json` does not deploy the Express API
 there. The root `amplify.jsonc` configures the build and rewrites each client route
 to `index.html`, including `/pages/:slug`. It does not rewrite `/api`, `/uploads`,

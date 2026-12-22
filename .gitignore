@@ -4,6 +4,7 @@ node_modules/
 !.env.example
 !.env.*.example
 apps/web/dist/
+/dist/
 *.log
 
 data/uploads/

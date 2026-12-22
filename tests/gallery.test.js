@@ -39,3 +39,31 @@ test('gallery rejects empty albums, unsafe photo URLs and oversized albums', () 
     true,
   );
 });
+
+test('student achievements retain event details and require student, result and event', () => {
+  const entry = {
+    ...legacy,
+    category: 'students-achievement',
+    studentName: 'Asha',
+    achievement: 'First place',
+    eventName: 'District tournament',
+    eventDate: '2026-10-25',
+    eventLocation: 'Chennai',
+  };
+  const saved = schemas.gallery.parse(entry);
+  for (const key of [
+    'category',
+    'studentName',
+    'achievement',
+    'eventName',
+    'eventDate',
+    'eventLocation',
+  ]) {
+    assert.equal(saved[key], entry[key]);
+  }
+  for (const key of ['studentName', 'achievement', 'eventName']) {
+    assert.equal(schemas.gallery.safeParse({ ...entry, [key]: '' }).success, false);
+  }
+  assert.equal(schemas.gallery.safeParse({ ...entry, eventDate: '2026-02-30' }).success, false);
+  assert.equal(schemas.gallery.parse(legacy).category, 'gallery');
+});

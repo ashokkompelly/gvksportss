@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "concurrently -k \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
-    "build": "npm run build -w apps/web",
+    "build": "npm run build -w apps/web && node scripts/stage-web-output.mjs",
     "start": "npm start -w apps/api",
     "admin:create": "npm run admin:create -w apps/api",
     "admin:create:production": "npm run admin:create:production -w apps/api",

@@ -83,6 +83,13 @@ npm run build
 
 To serve the built app locally from Node, set `APP_ORIGIN=http://localhost:3000` in `.env`, then run `npm start` and open that address. The Node server serves the built React app and API together.
 
+For the Amplify production deployment, keep the app root at the repository root,
+the build command as `npm run build`, and the output directory as `dist`.
+The root build stages `apps/web/dist` into `dist`, including public assets.
+Node and Vercel continue to use `apps/web/dist`. Both output directories are
+generated and ignored by Git. Deploy the commit containing this build change;
+retrying an older revision will retain its old build behavior.
+
 For GoDaddy Node.js hosting, use `npm run build` as the build command and `npm start` as the startup command. Set `NODE_ENV=production`, set `APP_ORIGIN` to the hosted HTTPS URL, and do not start Vite separately. The production Node process serves the built frontend and API on the hosting provider's `PORT` value.
 
 For a production Node host: use HTTPS, set `NODE_ENV=production`, set `APP_ORIGIN` to the exact public origin, configure MongoDB Atlas, build, and run `npm start`. HTTPS is necessary for Secure cookies and PWA features outside localhost. Do not enable proxy trust globally without configuring the exact trusted proxy topology. This starter's rate limit store is per process.

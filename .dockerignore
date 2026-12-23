@@ -1,4 +1,4 @@
-# Allow only the API runtime, dependency manifests, shared modules and snapshot.
+# Exclude everything by default; allow only files needed to build and run the app.
 **
 !package.json
 !package-lock.json
@@ -9,14 +9,22 @@
 !apps/api/src/**
 !apps/web/
 !apps/web/package.json
+!apps/web/index.html
+!apps/web/vite.config.js
+!apps/web/src/
+!apps/web/src/**
+!apps/web/public/
+!apps/web/public/**
 !shared/
 !shared/**
 !data/
 !data/content-fallback.sqlite
 
-# Keep secrets and local dependencies out even within allowed directories.
+# Exclude secrets, local dependencies, generated output and source-control metadata.
 **/.env
 **/.env.*
 **/node_modules
+**/dist
 **/*.pem
 **/*.key
+.git
